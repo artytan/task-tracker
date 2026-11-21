@@ -1,20 +1,24 @@
-"use client";
-import "./globals.css";
-import { QueryProvider } from "@/lib/query-provider";
+// app/layout.tsx
+import type { Metadata } from "next";
+import { Providers } from "./providers";
 import { Toaster } from "@/components/ui/sonner";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Lands Attachment Tracker",
+  description: "Task assignment and progress monitoring",
+};
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
-        <QueryProvider>
-            <Toaster position="top-center" />
-            {children}
-        </QueryProvider>
+        <Providers>{children}</Providers>
+        <Toaster richColors position="top-right" />
       </body>
     </html>
   );
