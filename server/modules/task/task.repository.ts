@@ -30,6 +30,16 @@ export const taskRepository = {
     });
   },
 
+  listAll() {
+    return prisma.task.findMany({
+      include: {
+        attache: { select: { fullName: true } },
+        supervisor: { select: { fullName: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
   listByAttache(attacheId: string) {
     return prisma.task.findMany({
       where: { attacheId },

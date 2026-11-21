@@ -1,9 +1,12 @@
 import "server-only";
 import { userRepository } from "./user.repository";
 import { hashPassword, verifyPassword } from "@/lib/password";
-import type { UpdateCredentialsInput } from "@/schemas/user.schema";
+import type {
+  RegisterSupervisorInput,
+  UpdateCredentialsInput,
+} from "@/schemas/user.schema";
 import { UserResponseSchema, type UserResponse } from "@/schemas/user.schema";
-import type { UpdateUserCredentialsData, UserDTOInput } from "@/types/db";
+import type { UserDTOInput, UpdateUserCredentialsData } from "@/types/db";
 
 function toDTO(user: UserDTOInput): UserResponse {
   return UserResponseSchema.parse({
@@ -15,7 +18,23 @@ function toDTO(user: UserDTOInput): UserResponse {
     createdAt: user.createdAt,
   });
 }
+
 export const userService = {
+  async registerSupervisor(input: RegisterSupervisorInput) {
+    const existing = await userRepository.findByEmail(input.email);
+    if (existing) throw new Error("EMAIL_IN_USE");
+
+    const passwordHash = await hashPassword(input.password);
+    const supervisor = await userRepository.create({
+      email: input.email,
+      passwordHash,
+      fullName: input.fullName,
+      role: "SUPERVISOR",
+      departmentId: input.departmentId,
+    });
+    return toDTO(supervisor);
+  },
+
   async getById(id: string) {
     const user = await userRepository.findById(id);
     if (!user) throw new Error("USER_NOT_FOUND");
@@ -47,5 +66,9 @@ export const userService = {
 
     const updated = await userRepository.updateCredentials(userId, patch);
     return toDTO(updated);
+  },
+
+  async listSupervisors() {
+    return userRepository.findSupervisors();
   },
 };

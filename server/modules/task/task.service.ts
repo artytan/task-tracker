@@ -110,4 +110,8 @@ export const taskService = {
     const newStatus = input.decision === "APPROVED" ? "COMPLETED" : "RETURNED";
     return taskRepository.updateStatus(taskId, newStatus);
   },
+
+  async listAllTasks() {
+    return taskRepository.listAll();
+  },
 };
