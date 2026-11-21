@@ -1,7 +1,7 @@
 // types/next-auth.d.ts
 import { DefaultSession } from "next-auth";
 
-type AppRole = "SUPERVISOR" | "ATTACHE";
+type AppRole = "ADMIN" | "SUPERVISOR" | "ATTACHE";
 
 declare module "next-auth" {
   interface Session {

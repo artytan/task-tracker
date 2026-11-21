@@ -34,7 +34,7 @@ export type CreateUserData = {
   email: string;
   passwordHash: string;
   fullName: string;
-  role: "SUPERVISOR" | "ATTACHE";
+  role: "ADMIN" | "SUPERVISOR" | "ATTACHE";
   departmentId?: string | null;
 };
 
@@ -48,7 +48,7 @@ export type UserDTOInput = {
   id: string;
   email: string;
   fullName: string;
-  role: "SUPERVISOR" | "ATTACHE";
+  role: "ADMIN" | "SUPERVISOR" | "ATTACHE";
   departmentId: string | null;
   createdAt: Date;
 };
