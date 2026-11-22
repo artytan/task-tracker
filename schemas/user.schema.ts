@@ -1,24 +1,21 @@
 import { z } from "zod";
-import { RoleEnum } from "./auth.schema";
 
-export const SupervisorRegisterAttacheSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  fullName: z.string().min(2, "Full name is required").max(100),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-  departmentId: z.string().cuid("Invalid department ID").optional().nullable(),
+export const RegisterSupervisorSchema = z.object({
+  fullName: z.string().min(2).max(100),
+  email: z.string().email(),
+  password: z.string().min(8),
+  departmentId: z.string().cuid(),
 });
-export type SupervisorRegisterAttacheInput = z.infer<
-  typeof SupervisorRegisterAttacheSchema
->;
+export type RegisterSupervisorInput = z.infer<typeof RegisterSupervisorSchema>;
+
+export const UpdateUserStatusSchema = z.object({ isActive: z.boolean() });
+export type UpdateUserStatusInput = z.infer<typeof UpdateUserStatusSchema>;
 
 export const UpdateCredentialsSchema = z
   .object({
-    fullName: z.string().min(2, "Full name is required").max(100).optional(),
-    email: z.string().email("Invalid email address").optional(),
-    password: z
-      .string()
-      .min(8, "Password must be at least 8 characters")
-      .optional(),
+    fullName: z.string().min(2).max(100).optional(),
+    email: z.string().email().optional(),
+    password: z.string().min(8).optional(),
     currentPassword: z.string().optional(),
   })
   .refine(
@@ -37,7 +34,7 @@ export const UserResponseSchema = z.object({
   id: z.string(),
   email: z.string(),
   fullName: z.string(),
-  role: RoleEnum,
+  role: z.enum(["ADMIN", "SUPERVISOR", "ATTACHE"]),
   departmentId: z.string().nullable(),
   createdAt: z.date(),
 });
