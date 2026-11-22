@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { usersApi } from "@/client/api/user";
+import type { SupervisorListItemDTO } from "@/types/api";
 
 export function useCurrentUser() {
   const { data, status, update } = useSession();
@@ -17,7 +18,7 @@ export const supervisorKeys = {
 };
 
 export function useSupervisors() {
-  return useQuery({
+  return useQuery<SupervisorListItemDTO[]>({
     queryKey: supervisorKeys.all,
     queryFn: usersApi.listSupervisors,
   });
