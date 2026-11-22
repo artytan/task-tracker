@@ -52,3 +52,9 @@ export type UserDTOInput = {
   departmentId: string | null;
   createdAt: Date;
 };
+
+export type CreatePasswordResetTokenData = {
+  userId: string;
+  tokenHash: string;
+  expiresAt: Date;
+};

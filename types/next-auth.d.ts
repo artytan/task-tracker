@@ -15,6 +15,7 @@ declare module "next-auth" {
   interface User {
     role: AppRole;
     departmentId: string | null;
+    tokenVersion?: number;
   }
 }
 
@@ -23,5 +24,7 @@ declare module "next-auth/jwt" {
     id: string;
     role: AppRole;
     departmentId: string | null;
+    tokenVersion?: number;
+    checkedAt?: number;
   }
 }
