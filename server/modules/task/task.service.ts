@@ -35,7 +35,7 @@ export const taskService = {
   async getTask(
     taskId: string,
     userId: string,
-    role: "SUPERVISOR" | "ATTACHE",
+    role: "ADMIN" | "SUPERVISOR" | "ATTACHE",
   ) {
     const task = await taskRepository.findById(taskId);
     if (!task) throw new Error("TASK_NOT_FOUND");
@@ -81,6 +81,7 @@ export const taskService = {
     const task = await taskRepository.findById(taskId);
     if (!task) throw new Error("TASK_NOT_FOUND");
     if (task.attacheId !== attacheId) throw new Error("FORBIDDEN");
+    if (task.status !== "IN_PROGRESS") throw new Error("TASK_NOT_IN_PROGRESS");
 
     return taskRepository.addUpdate({
       taskId,

@@ -17,6 +17,9 @@ export const userRepository = {
   updateCredentials(id: string, data: UpdateUserCredentialsData) {
     return prisma.user.update({ where: { id }, data });
   },
+  setActive(id: string, isActive: boolean) {
+    return prisma.user.update({ where: { id }, data: { isActive } });
+  },
   findSupervisors() {
     return prisma.user.findMany({
       where: { role: "SUPERVISOR" },

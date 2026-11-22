@@ -68,7 +68,26 @@ export const userService = {
     return toDTO(updated);
   },
 
+  async setActive(adminId: string, targetId: string, isActive: boolean) {
+    if (adminId === targetId) throw new Error("CANNOT_MODIFY_SELF");
+    const target = await userRepository.findById(targetId);
+    if (!target) throw new Error("USER_NOT_FOUND");
+    if (target.role === "ADMIN") throw new Error("CANNOT_MODIFY_ADMIN");
+    const updated = await userRepository.setActive(targetId, isActive);
+    return { id: updated.id, isActive: updated.isActive };
+  },
+
   async listSupervisors() {
-    return userRepository.findSupervisors();
+    const supervisors = await userRepository.findSupervisors();
+    return supervisors.map((u) => ({
+      id: u.id,
+      fullName: u.fullName,
+      email: u.email,
+      isActive: u.isActive,
+      createdAt: u.createdAt,
+      department: u.department
+        ? { id: u.department.id, name: u.department.name, code: u.department.code }
+        : null,
+    }));
   },
 };
