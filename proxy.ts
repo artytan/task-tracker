@@ -6,5 +6,5 @@ const { auth } = NextAuth(authConfig);
 export default auth;
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/supervisor/:path*", "/attache/:path*"],
+  matcher: ["/admin/:path*", "/settings/:path*", "/supervisor/:path*", "/attache/:path*"],
 };
