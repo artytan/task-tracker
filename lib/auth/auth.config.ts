@@ -12,11 +12,23 @@ export const authConfig = {
     authorized({ auth, request }) {
       const isLoggedIn = !!auth?.user;
       const { pathname } = request.nextUrl;
-      const isDashboard =
-        pathname.startsWith("/dashboard") ||
+      const isProtected =
+        pathname.startsWith("/admin") ||
+        pathname.startsWith("/settings") ||
         pathname.startsWith("/supervisor") ||
         pathname.startsWith("/attache");
-      return isDashboard ? isLoggedIn : true;
+
+      if (!isProtected) return true;
+      if (!isLoggedIn) return false;
+
+      if (pathname.startsWith("/admin") && auth.user.role !== "ADMIN")
+        return false;
+      if (pathname.startsWith("/supervisor") && auth.user.role !== "SUPERVISOR")
+        return false;
+      if (pathname.startsWith("/attache") && auth.user.role !== "ATTACHE")
+        return false;
+
+      return true;
     },
 
     async jwt({ token, user }: { token: JWT; user?: any }) {

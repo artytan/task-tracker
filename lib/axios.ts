@@ -1,14 +1,45 @@
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 
-const configuredApiUrl = process.env.NEXT_URL?.trim();
+const baseUrl =
+  typeof window === "undefined" ? `${process.env.NEXT_URL}/api` : "/api";
 
-if (!configuredApiUrl) {
-  throw new Error("NEXT_PUBLIC_API_URL must be configured");
+export type ApiErrorBody = {
+  error?: string;
+  errors?: Record<string, string[]>;
+};
+
+export class ApiError extends Error {
+  status: number;
+  body: ApiErrorBody;
+  constructor(status: number, body: ApiErrorBody) {
+    super(body.error || "Request failed");
+    this.status = status;
+    this.body = body;
+  }
 }
 
-const api = axios.create({
-  baseURL: `${configuredApiUrl.replace(/\/+$/, "").replace(/\/api\/v1$/, "")}/api`,
-  headers: { "Content-Type": "application/json" },
+export const apiClient = axios.create({
+  baseURL: baseUrl,
+  headers: {
+    "Content-Type": "application/json",
+  },
+  timeout: 30000,
+  withCredentials: true,
 });
 
-export default api;
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError<ApiErrorBody>) => {
+    const status = error.response?.status ?? 500;
+
+    // Session expired or missing: send the user back to sign in.
+    if (status === 401 && typeof window !== "undefined") {
+      if (!window.location.pathname.startsWith("/login")) {
+        window.location.href = "/login";
+      }
+    }
+
+    const body = error.response?.data ?? { error: "Network error" };
+    return Promise.reject(new ApiError(status, body));
+  },
+);
