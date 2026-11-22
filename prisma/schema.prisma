@@ -9,7 +9,8 @@ datasource db {
 
 // --- ENUMS ---
 
-enum Role {Y
+enum Role {
+  ADMIN
   SUPERVISOR
   ATTACHE
 }
@@ -61,6 +62,8 @@ model User {
   fullName     String
   role         Role
   departmentId String?
+  isActive     Boolean  @default(true)
+  tokenVersion Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -75,6 +78,7 @@ model User {
   taskReviews          TaskReview[]
 
   @@map("users")
+  passwordResetTokens PasswordResetToken[]
 }
 
 model Placement {
@@ -145,4 +149,17 @@ model TaskReview {
   supervisor User @relation(fields: [supervisorId], references: [id])
 
   @@map("task_reviews")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
 }
