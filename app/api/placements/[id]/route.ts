@@ -1,6 +1,5 @@
 import { NextRequest } from "next/server";
-import { cookies } from "next/headers";
-import { verifySession, SESSION_COOKIE } from "@/lib/session";
+import { auth } from "@/auth";
 import { UpdatePlacementStatusSchema } from "@/schemas/placement.schema";
 import { placementService } from "@/server/modules/placement";
 import {
@@ -16,12 +15,9 @@ export async function PATCH(
   const securityError = validateSecurity(req);
   if (securityError) return securityError;
 
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  const session = token ? await verifySession(token) : null;
-
-  if (!session) return createSecureErrorResponse("Unauthenticated", 401, req);
-  if (session.role !== "SUPERVISOR")
-    return createSecureErrorResponse("Forbidden", 403, req);
+  const session = await auth();
+  if (!session?.user)
+    return createSecureErrorResponse("Unauthenticated", 401, req);
 
   const parsed = UpdatePlacementStatusSchema.safeParse(await req.json());
   if (!parsed.success)
@@ -34,7 +30,8 @@ export async function PATCH(
   const { id } = await params;
   try {
     const updated = await placementService.updateStatus(
-      session.userId,
+      session.user.id,
+      session.user.role,
       id,
       parsed.data.status,
     );

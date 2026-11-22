@@ -13,18 +13,16 @@ export async function PATCH(req: NextRequest) {
   if (securityError) return securityError;
 
   const session = await auth();
-  if (!session?.user) {
+  if (!session?.user)
     return createSecureErrorResponse("Unauthenticated", 401, req);
-  }
 
   const parsed = UpdateCredentialsSchema.safeParse(await req.json());
-  if (!parsed.success) {
+  if (!parsed.success)
     return createSecureResponse(
       { errors: parsed.error.flatten() },
       { status: 400 },
       req,
     );
-  }
 
   try {
     const user = await userService.updateCredentials(
@@ -34,16 +32,14 @@ export async function PATCH(req: NextRequest) {
     return createSecureResponse(user, { status: 200 }, req);
   } catch (e) {
     const msg = e instanceof Error ? e.message : "";
-    if (msg === "EMAIL_IN_USE") {
+    if (msg === "EMAIL_IN_USE")
       return createSecureErrorResponse("Email already in use", 409, req);
-    }
-    if (msg === "INVALID_CURRENT_PASSWORD") {
+    if (msg === "INVALID_CURRENT_PASSWORD")
       return createSecureErrorResponse(
         "Current password is incorrect",
         400,
         req,
       );
-    }
     return createSecureErrorResponse("Internal error", 500, req);
   }
 }
