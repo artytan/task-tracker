@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9f1ef"/>
+      <stop offset="0.55" stop-color="#cfe2dd"/>
+      <stop offset="1" stop-color="#b4d0c9"/>
+    </linearGradient>
+    <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c9c1"/><stop offset="1" stop-color="#8fb8af"/></linearGradient>
+    <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa9a0"/><stop offset="1" stop-color="#6a958d"/></linearGradient>
+    <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8a84"/><stop offset="1" stop-color="#4a736e"/></linearGradient>
+    <linearGradient id="h4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6661"/><stop offset="1" stop-color="#2f524f"/></linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff8e8" stop-opacity=".95"/><stop offset="1" stop-color="#fff8e8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="900" height="1200" fill="url(#sky)"/>
+  <circle cx="640" cy="330" r="260" fill="url(#sun)"/>
+  <circle cx="640" cy="330" r="56" fill="#fff6e0" opacity=".9"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5">
+    <path d="M-50 180 C150 120 300 240 500 170 S800 110 960 170"/>
+    <path d="M-50 215 C150 155 300 275 500 205 S800 145 960 205"/>
+    <path d="M-50 250 C150 190 300 310 500 240 S800 180 960 240"/>
+  </g>
+  <path d="M0 640 C150 560 280 600 420 540 S700 470 900 560 V1200 H0Z" fill="url(#h1)"/>
+  <path d="M0 740 C180 660 300 720 470 650 S750 610 900 680 V1200 H0Z" fill="url(#h2)"/>
+  <path d="M0 850 C160 780 320 840 500 780 S760 760 900 800 V1200 H0Z" fill="url(#h3)"/>
+  <path d="M0 960 C200 900 340 960 520 920 S780 900 900 930 V1200 H0Z" fill="url(#h4)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="1.2">
+    <path d="M0 790 C180 710 300 770 470 700 S750 660 900 730"/>
+    <path d="M0 830 C180 750 300 810 470 740 S750 700 900 770"/>
+    <path d="M0 900 C160 830 320 890 500 830 S760 810 900 850"/>
+    <path d="M0 940 C160 870 320 930 500 870 S760 850 900 890"/>
+    <path d="M0 1010 C200 950 340 1010 520 970 S780 950 900 980"/>
+    <path d="M0 1060 C200 1000 340 1060 520 1020 S780 1000 900 1030"/>
+    <path d="M0 1110 C200 1050 340 1110 520 1070 S780 1050 900 1080"/>
+  </g>
+</svg>
