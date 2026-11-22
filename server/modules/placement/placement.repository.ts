@@ -10,25 +10,48 @@ export const placementRepository = {
       where: { supervisorId, status: "ACTIVE" },
       include: {
         attache: {
-          select: { id: true, fullName: true, email: true, department: true },
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            isActive: true,
+            department: true,
+          },
         },
         supervisor: {
-          select: { id: true, fullName: true, email: true, department: true },
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            isActive: true,
+            department: true,
+          },
         },
         department: true,
       },
       orderBy: { createdAt: "desc" },
     });
   },
-  findAllActive() {
+  findAll() {
     return prisma.placement.findMany({
-      where: { status: "ACTIVE" },
       include: {
         attache: {
-          select: { id: true, fullName: true, email: true, department: true },
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            isActive: true,
+            department: true,
+          },
         },
         supervisor: {
-          select: { id: true, fullName: true, email: true, department: true },
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            isActive: true,
+            department: true,
+          },
         },
         department: true,
       },

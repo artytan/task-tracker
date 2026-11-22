@@ -14,7 +14,7 @@ export const placementService = {
     const supervisor = await prisma.user.findUnique({
       where: { id: input.supervisorId },
     });
-    if (!supervisor || supervisor.role !== "SUPERVISOR") {
+    if (!supervisor || supervisor.role !== "SUPERVISOR" || !supervisor.isActive) {
       throw new Error("INVALID_SUPERVISOR");
     }
 
@@ -51,6 +51,7 @@ export const placementService = {
       await placementRepository.findActiveBySupervisor(supervisorId);
     return placements.map((p) => ({
       placementId: p.id,
+      status: p.status,
       startDate: p.startDate,
       endDate: p.endDate,
       attache: p.attache,
@@ -60,9 +61,10 @@ export const placementService = {
   },
 
   async listAll() {
-    const placements = await placementRepository.findAllActive();
+    const placements = await placementRepository.findAll();
     return placements.map((p) => ({
       placementId: p.id,
+      status: p.status,
       startDate: p.startDate,
       endDate: p.endDate,
       attache: p.attache,
