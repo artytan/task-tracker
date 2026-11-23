@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -34,6 +34,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LoaderButton } from "@/components/ui/loader-button";
+import { ApiError } from "@/lib/axios";
+import { toast } from "sonner";
 
 type Stage = "request" | "reveal" | "reset";
 
@@ -80,12 +82,24 @@ export default function ForgotPasswordPage() {
     return () => clearInterval(id);
   }, [stage, devToken, secondsLeft]);
 
-  useEffect(() => {
-    if (stage === "reveal" && secondsLeft === 0 && devToken) {
+  // Expired or rejected code: wipe everything and go back to step 1.
+  const restart = useCallback(
+    (message: string) => {
+      setStage("request");
       setDevToken(null);
-      verifyForm.setValue("token", "");
+      setSecondsLeft(REVEAL_SECONDS);
+      verifyForm.reset({ token: "" });
+      resetForm.reset({ token: "" });
+      toast.info(message);
+    },
+    [verifyForm, resetForm],
+  );
+
+  useEffect(() => {
+    if (stage === "reveal" && secondsLeft === 0) {
+      restart("Your reset code expired. Enter your email to get a new one.");
     }
-  }, [secondsLeft, stage, devToken, verifyForm]);
+  }, [secondsLeft, stage, restart]);
 
   function onRequest(values: RequestPasswordResetInput) {
     setEmailNotFound(false);
@@ -112,9 +126,7 @@ export default function ForgotPasswordPage() {
     verifyMut.mutate(values, {
       onSuccess: (data) => {
         if (!data.valid) {
-          verifyForm.setError("token", {
-            message: "Token is invalid or expired",
-          });
+          restart("That reset code is invalid or has expired. Start again.");
           return;
         }
         resetForm.setValue("token", values.token);
@@ -128,6 +140,11 @@ export default function ForgotPasswordPage() {
       onSuccess: () => {
         router.push("/login");
         router.refresh();
+      },
+      onError: (err) => {
+        if (err instanceof ApiError && err.status === 400 && !err.body.errors) {
+          restart("Your reset code expired. Enter your email to get a new one.");
+        }
       },
     });
   }
@@ -315,31 +332,6 @@ export default function ForgotPasswordPage() {
                       </button>
                     </div>
                   </div>
-                </div>
-              )}
-
-              {secondsLeft === 0 && (
-                <div className="space-y-3 rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-sm">
-                  <div className="flex items-center gap-2 font-medium text-destructive">
-                    <ShieldAlert className="h-4 w-4" />
-                    Token hidden
-                  </div>
-                  <p className="text-muted-foreground">
-                    The token was hidden for security. If you copied it, paste
-                    it below. Otherwise, request a new one.
-                  </p>
-                  <LoaderButton
-                    type="button"
-                    variant="outline"
-                    className="w-full rounded-xl"
-                    onClick={() => {
-                      setStage("request");
-                      setDevToken(null);
-                      setSecondsLeft(REVEAL_SECONDS);
-                    }}
-                  >
-                    Request a new token
-                  </LoaderButton>
                 </div>
               )}
 

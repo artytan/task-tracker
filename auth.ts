@@ -6,8 +6,6 @@ import { userRepository } from "@/server/modules/user/user.repository";
 import { verifyPassword } from "@/lib/password";
 import { clientIp, rateLimit, resetRateLimit } from "@/lib/rate-limit";
 
-// Compared against when the email is unknown so response time doesn't reveal
-// whether an account exists.
 const DUMMY_HASH =
   "$2b$10$vPaMD.hUMUGjSvJ6bTZo6.EGuZ2C23B9JNThXvtHfe2HjGj0cqiRy";
 
@@ -31,9 +29,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         !token.checkedAt || Date.now() - token.checkedAt > RECHECK_MS;
 
       if (token.id && (trigger === "update" || stale)) {
-        const fresh = await userRepository.findById(token.id);
+        let fresh;
+        try {
+          fresh = await userRepository.findById(token.id);
+        } catch (err) {
+          console.error("[auth] session recheck failed:", err);
+          return token;
+        }
 
-        // Deleted, deactivated, or signed out everywhere (password reset).
         if (
           !fresh ||
           !fresh.isActive ||
@@ -66,7 +69,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const byEmail = `login:email:${email}`;
         const byIp = `login:ip:${ip}`;
 
-        // 5 attempts / 15 min per account, 20 / 15 min per IP.
         const window = { windowMs: 15 * 60 * 1000 };
         if (
           !rateLimit(byEmail, { limit: 5, ...window }).ok ||
@@ -75,7 +77,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        const user = await userRepository.findByEmail(parsed.data.email);
+        const user = await userRepository.findByEmail(email);
         const ok = await verifyPassword(
           parsed.data.password,
           user?.passwordHash ?? DUMMY_HASH,

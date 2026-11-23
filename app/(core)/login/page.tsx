@@ -135,7 +135,7 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
             {error && (
               <div
                 role="alert"

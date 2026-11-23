@@ -1,5 +1,6 @@
 import "server-only";
 import { userRepository } from "./user.repository";
+import { badRequest, conflict, notFound } from "@/lib/errors";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import type {
   RegisterSupervisorInput,
@@ -21,12 +22,13 @@ function toDTO(user: UserDTOInput): UserResponse {
 
 export const userService = {
   async registerSupervisor(input: RegisterSupervisorInput) {
-    const existing = await userRepository.findByEmail(input.email);
-    if (existing) throw new Error("EMAIL_IN_USE");
+    const email = input.email.trim().toLowerCase();
+    const existing = await userRepository.findByEmail(email);
+    if (existing) throw conflict("Email already in use");
 
     const passwordHash = await hashPassword(input.password);
     const supervisor = await userRepository.create({
-      email: input.email,
+      email,
       passwordHash,
       fullName: input.fullName,
       role: "SUPERVISOR",
@@ -37,22 +39,23 @@ export const userService = {
 
   async getById(id: string) {
     const user = await userRepository.findById(id);
-    if (!user) throw new Error("USER_NOT_FOUND");
+    if (!user) throw notFound("User not found");
     return toDTO(user);
   },
 
   async updateCredentials(userId: string, input: UpdateCredentialsInput) {
     const user = await userRepository.findById(userId);
-    if (!user) throw new Error("USER_NOT_FOUND");
+    if (!user) throw notFound("User not found");
 
     const patch: UpdateUserCredentialsData = {};
 
     if (input.fullName) patch.fullName = input.fullName;
 
-    if (input.email && input.email !== user.email) {
-      const taken = await userRepository.findByEmail(input.email);
-      if (taken) throw new Error("EMAIL_IN_USE");
-      patch.email = input.email;
+    const newEmail = input.email?.trim().toLowerCase();
+    if (newEmail && newEmail !== user.email.toLowerCase()) {
+      const taken = await userRepository.findByEmail(newEmail);
+      if (taken && taken.id !== user.id) throw conflict("Email already in use");
+      patch.email = newEmail;
     }
 
     if (input.password) {
@@ -60,19 +63,23 @@ export const userService = {
         input.currentPassword!,
         user.passwordHash,
       );
-      if (!ok) throw new Error("INVALID_CURRENT_PASSWORD");
+      if (!ok) throw badRequest("Current password is incorrect");
       patch.passwordHash = await hashPassword(input.password);
     }
 
-    const updated = await userRepository.updateCredentials(userId, patch);
+    const updated = patch.passwordHash
+      ? await userRepository.updateCredentialsAndRevokeSessions(userId, patch)
+      : await userRepository.updateCredentials(userId, patch);
     return toDTO(updated);
   },
 
   async setActive(adminId: string, targetId: string, isActive: boolean) {
-    if (adminId === targetId) throw new Error("CANNOT_MODIFY_SELF");
+    if (adminId === targetId)
+      throw badRequest("You can't change your own account status");
     const target = await userRepository.findById(targetId);
-    if (!target) throw new Error("USER_NOT_FOUND");
-    if (target.role === "ADMIN") throw new Error("CANNOT_MODIFY_ADMIN");
+    if (!target) throw notFound("User not found");
+    if (target.role === "ADMIN")
+      throw badRequest("Admin accounts can't be deactivated here");
     const updated = await userRepository.setActive(targetId, isActive);
     return { id: updated.id, isActive: updated.isActive };
   },

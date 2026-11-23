@@ -42,4 +42,3 @@ next-env.d.ts
 
 #prisma
 /generated/prisma
-prisma/migrations

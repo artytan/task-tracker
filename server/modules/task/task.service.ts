@@ -1,5 +1,6 @@
 import "server-only";
 import { taskRepository } from "./task.repository";
+import { badRequest, conflict, forbidden, notFound } from "@/lib/errors";
 import type {
   CreateTaskInput,
   ReviewTaskInput,
@@ -7,13 +8,21 @@ import type {
 } from "@/schemas/task.schema";
 import type { CreateTaskUpdateInput } from "@/schemas/task-update.schema";
 
+type Status = UpdateTaskStatusInput["status"];
+
+const ATTACHE_TRANSITIONS: Partial<Record<Status, Status[]>> = {
+  ASSIGNED: ["IN_PROGRESS"],
+  IN_PROGRESS: ["SUBMITTED"],
+  RETURNED: ["IN_PROGRESS"],
+};
+
 export const taskService = {
   async createTask(supervisorId: string, input: CreateTaskInput) {
     const placement = await taskRepository.findActivePlacement(
       supervisorId,
       input.attacheId,
     );
-    if (!placement) throw new Error("NO_ACTIVE_PLACEMENT");
+    if (!placement) throw badRequest("Attaché has no active placement with you");
 
     return taskRepository.create({
       supervisorId,
@@ -38,12 +47,10 @@ export const taskService = {
     role: "ADMIN" | "SUPERVISOR" | "ATTACHE",
   ) {
     const task = await taskRepository.findById(taskId);
-    if (!task) throw new Error("TASK_NOT_FOUND");
+    if (!task) throw notFound();
 
-    if (role === "SUPERVISOR" && task.supervisorId !== userId)
-      throw new Error("FORBIDDEN");
-    if (role === "ATTACHE" && task.attacheId !== userId)
-      throw new Error("FORBIDDEN");
+    if (role === "SUPERVISOR" && task.supervisorId !== userId) throw forbidden();
+    if (role === "ATTACHE" && task.attacheId !== userId) throw forbidden();
 
     return task;
   },
@@ -54,23 +61,23 @@ export const taskService = {
     input: UpdateTaskStatusInput,
   ) {
     const task = await taskRepository.findById(taskId);
-    if (!task) throw new Error("TASK_NOT_FOUND");
-    if (task.attacheId !== attacheId) throw new Error("FORBIDDEN");
+    if (!task) throw notFound();
+    if (task.attacheId !== attacheId) throw forbidden();
 
-    const validTransitions: Record<string, string[]> = {
-      ASSIGNED: ["IN_PROGRESS"],
-      IN_PROGRESS: ["SUBMITTED"],
-      RETURNED: ["IN_PROGRESS"],
-    };
-
-    const allowed = validTransitions[task.status] || [];
+    const allowed = ATTACHE_TRANSITIONS[task.status as Status] ?? [];
     if (!allowed.includes(input.status)) {
-      throw new Error(
-        `INVALID_STATUS_TRANSITION: Cannot go from ${task.status} to ${input.status}`,
-      );
+      throw badRequest(`Cannot go from ${task.status} to ${input.status}`);
     }
 
-    return taskRepository.updateStatus(taskId, input.status);
+    // Guard against a concurrent change between the read above and this write.
+    const moved = await taskRepository.transition(
+      taskId,
+      [task.status as Status],
+      input.status,
+    );
+    if (!moved) throw conflict("Task was changed by someone else. Refresh and retry.");
+
+    return taskRepository.findById(taskId);
   },
 
   async addProgressUpdate(
@@ -79,9 +86,11 @@ export const taskService = {
     input: CreateTaskUpdateInput,
   ) {
     const task = await taskRepository.findById(taskId);
-    if (!task) throw new Error("TASK_NOT_FOUND");
-    if (task.attacheId !== attacheId) throw new Error("FORBIDDEN");
-    if (task.status !== "IN_PROGRESS") throw new Error("TASK_NOT_IN_PROGRESS");
+    if (!task) throw notFound();
+    if (task.attacheId !== attacheId) throw forbidden();
+    if (task.status !== "IN_PROGRESS") {
+      throw badRequest("Progress can only be logged while the task is in progress");
+    }
 
     return taskRepository.addUpdate({
       taskId,
@@ -97,19 +106,20 @@ export const taskService = {
     input: ReviewTaskInput,
   ) {
     const task = await taskRepository.findById(taskId);
-    if (!task) throw new Error("TASK_NOT_FOUND");
-    if (task.supervisorId !== supervisorId) throw new Error("FORBIDDEN");
-    if (task.status !== "SUBMITTED") throw new Error("TASK_NOT_SUBMITTED");
+    if (!task) throw notFound();
+    if (task.supervisorId !== supervisorId) throw forbidden();
+    if (task.status !== "SUBMITTED") {
+      throw badRequest("Task must be submitted before review");
+    }
 
-    await taskRepository.addReview({
+    const reviewed = await taskRepository.review({
       taskId,
       supervisorId,
       decision: input.decision,
       feedback: input.feedback,
     });
-
-    const newStatus = input.decision === "APPROVED" ? "COMPLETED" : "RETURNED";
-    return taskRepository.updateStatus(taskId, newStatus);
+    if (!reviewed) throw conflict("Task was already reviewed.");
+    return reviewed;
   },
 
   async listAllTasks() {

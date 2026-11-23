@@ -25,27 +25,42 @@ async function main() {
     });
   }
 
-  const hrEmail = "hr@lands.go.ke";
+  // ── Seed HR Admin ────────────────────────────────────────────
+  const hrEmail = process.env.HR_EMAIL?.trim().toLowerCase();
+  const hrPassword = process.env.HR_PASSWORD;
+
+  if (!hrEmail || !hrPassword) {
+    throw new Error("HR_EMAIL and HR_PASSWORD must be set in .env");
+  }
+
   const existingHr = await prisma.user.findUnique({
     where: { email: hrEmail },
   });
 
   if (!existingHr) {
-    const passwordHash = await bcrypt.hash("Password123!", 10);
     const la = await prisma.department.findUnique({ where: { code: "LA" } });
+    if (!la) {
+      throw new Error("Department 'LA' not found — seed departments first");
+    }
+
+    const passwordHash = await bcrypt.hash(hrPassword, 10);
+
     await prisma.user.create({
       data: {
         email: hrEmail,
         passwordHash,
         fullName: "Ministry HR",
         role: "ADMIN",
-        departmentId: la?.id,
+        departmentId: la.id,
       },
     });
-  }
 
-  console.log("✅ Seed complete");
-  console.log("HR login → hr@lands.go.ke / Password123!");
+    console.log("✅ HR Admin created");
+    console.log(`📧 Email: ${hrEmail}`);
+    console.log(`🔑 Password: ${hrPassword}`);
+  } else {
+    console.log("ℹ️ HR Admin already exists");
+  }
 }
 
 main()

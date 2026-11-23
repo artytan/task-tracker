@@ -5,6 +5,13 @@ import type {
   CreateTaskReviewData,
 } from "@/types/db";
 
+type TaskStatusValue =
+  | "ASSIGNED"
+  | "IN_PROGRESS"
+  | "SUBMITTED"
+  | "RETURNED"
+  | "COMPLETED";
+
 export const taskRepository = {
   create(data: CreateTaskData) {
     return prisma.task.create({ data });
@@ -59,6 +66,26 @@ export const taskRepository = {
     status: "ASSIGNED" | "IN_PROGRESS" | "SUBMITTED" | "RETURNED" | "COMPLETED",
   ) {
     return prisma.task.update({ where: { id }, data: { status } });
+  },
+
+  async transition(id: string, from: TaskStatusValue[], to: TaskStatusValue) {
+    const { count } = await prisma.task.updateMany({
+      where: { id, status: { in: from } },
+      data: { status: to },
+    });
+    return count === 1;
+  },
+
+  review(data: CreateTaskReviewData) {
+    return prisma.$transaction(async (tx) => {
+      const { count } = await tx.task.updateMany({
+        where: { id: data.taskId, status: "SUBMITTED" },
+        data: { status: data.decision === "APPROVED" ? "COMPLETED" : "RETURNED" },
+      });
+      if (count !== 1) return null;
+      await tx.taskReview.create({ data });
+      return tx.task.findUnique({ where: { id: data.taskId } });
+    });
   },
 
   addUpdate(data: CreateTaskUpdateData) {

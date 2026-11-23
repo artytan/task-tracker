@@ -31,15 +31,6 @@ export const authConfig = {
       return true;
     },
 
-    async jwt({ token, user }: { token: JWT; user?: any }) {
-      if (user) {
-        token.id = user.id;
-        token.role = user.role;
-        token.departmentId = user.departmentId;
-      }
-      return token;
-    },
-
     async session({ session, token }: { session: any; token: JWT }) {
       session.user.id = token.id;
       session.user.role = token.role;

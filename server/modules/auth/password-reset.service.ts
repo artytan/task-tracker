@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { userRepository } from "@/server/modules/user/user.repository";
 import { passwordResetRepository } from "./password-reset.repository";
 import { hashPassword } from "@/lib/password";
+import { badRequest } from "@/lib/errors";
 import type {
   RequestPasswordResetInput,
   ResetPasswordInput,
@@ -67,10 +68,10 @@ export const passwordResetService = {
     const tokenHash = hashToken(input.token);
     const record = await passwordResetRepository.findByTokenHash(tokenHash);
 
-    if (!record) throw new Error("INVALID_TOKEN");
+    if (!record) throw badRequest("Reset token is invalid or has expired");
     if (record.expiresAt < new Date()) {
       await passwordResetRepository.deleteById(record.id);
-      throw new Error("EXPIRED_TOKEN");
+      throw badRequest("Reset token is invalid or has expired");
     }
 
     const passwordHash = await hashPassword(input.password);

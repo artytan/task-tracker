@@ -22,6 +22,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -118,6 +119,7 @@ export function Navbar({ role, user }: NavbarProps) {
               </span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuGroup>
               <DropdownMenuLabel className="flex flex-col">
                 <span>{user.name}</span>
                 <span className="text-xs font-normal text-muted-foreground">
@@ -127,6 +129,7 @@ export function Navbar({ role, user }: NavbarProps) {
                   {user.role}
                 </Badge>
               </DropdownMenuLabel>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem render={<Link href="/settings/profile" />}>
                 <UserIcon className="mr-2 h-4 w-4" />
