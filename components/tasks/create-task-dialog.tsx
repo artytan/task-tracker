@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
@@ -30,9 +31,12 @@ const PRIORITIES = [
 export function CreateTaskDialog({
   open,
   onOpenChange,
+  defaultAttacheId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Preselects the attaché (e.g. from the "needs attention" list). */
+  defaultAttacheId?: string;
 }) {
   const mutation = useCreateTask();
   const { data: placements } = usePlacements();
@@ -48,6 +52,10 @@ export function CreateTaskDialog({
     },
   });
   const { errors } = form.formState;
+
+  useEffect(() => {
+    if (open) form.setValue("attacheId", defaultAttacheId ?? "");
+  }, [open, defaultAttacheId, form]);
 
   function onSubmit(values: CreateTaskInput) {
     mutation.mutate(values, {

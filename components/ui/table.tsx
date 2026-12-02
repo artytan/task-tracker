@@ -3,7 +3,16 @@
 import * as React from "react"
 import { cn } from "cn"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+/**
+ * `stacked`: below the `md` breakpoint each row becomes a card, with every
+ * cell showing its `label` (pass `label` on TableCell). Avoids sideways
+ * scrolling on phones.
+ */
+function Table({
+  className,
+  stacked,
+  ...props
+}: React.ComponentProps<"table"> & { stacked?: boolean }) {
   return (
     <div
       data-slot="table-container"
@@ -11,7 +20,13 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        data-stacked={stacked ? "" : undefined}
+        className={cn(
+          "w-full caption-bottom text-sm",
+          stacked &&
+            "max-md:block max-md:[&_tbody]:block max-md:[&_thead]:hidden max-md:[&_tr]:block",
+          className
+        )}
         {...props}
       />
     </div>
@@ -57,6 +72,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
       data-slot="table-row"
       className={cn(
         "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        "max-md:in-data-stacked:space-y-1 max-md:in-data-stacked:p-4",
         className
       )}
       {...props}
@@ -77,12 +93,21 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({
+  className,
+  label,
+  ...props
+}: React.ComponentProps<"td"> & { label?: string }) {
   return (
     <td
       data-slot="table-cell"
+      data-label={label}
       className={cn(
         "p-2 align-middle whitespace-nowrap has-[[role=checkbox]]:pr-0",
+        // stacked (mobile) layout
+        "max-md:in-data-stacked:flex max-md:in-data-stacked:items-center max-md:in-data-stacked:justify-between max-md:in-data-stacked:gap-3 max-md:in-data-stacked:whitespace-normal max-md:in-data-stacked:px-0 max-md:in-data-stacked:py-1 max-md:in-data-stacked:text-right",
+        "max-md:in-data-stacked:first:justify-start max-md:in-data-stacked:first:text-left max-md:in-data-stacked:first:text-base max-md:in-data-stacked:first:font-medium",
+        "max-md:in-data-stacked:data-label:before:shrink-0 max-md:in-data-stacked:data-label:before:text-left max-md:in-data-stacked:data-label:before:text-xs max-md:in-data-stacked:data-label:before:font-medium max-md:in-data-stacked:data-label:before:text-muted-foreground max-md:in-data-stacked:data-label:before:content-[attr(data-label)]",
         className
       )}
       {...props}

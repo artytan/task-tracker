@@ -55,7 +55,7 @@ export default function SupervisorTasksPage() {
             />
           )}
           {data && data.length > 0 && (
-            <Table>
+            <Table stacked>
               <TableHeader>
                 <TableRow>
                   <TableHead>Title</TableHead>
@@ -70,14 +70,14 @@ export default function SupervisorTasksPage() {
                 {data.map((task) => (
                   <TableRow key={task.id}>
                     <TableCell className="font-medium">{task.title}</TableCell>
-                    <TableCell>{task.attache?.fullName ?? "—"}</TableCell>
-                    <TableCell>
+                    <TableCell label="Attaché">{task.attache?.fullName ?? "—"}</TableCell>
+                    <TableCell label="Priority">
                       <StatusBadge value={task.priority} />
                     </TableCell>
-                    <TableCell>
+                    <TableCell label="Status">
                       <StatusBadge value={task.status} />
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell label="Due" className="text-xs text-muted-foreground">
                       {task.dueDate
                         ? format(new Date(task.dueDate), "MMM d, yyyy")
                         : "—"}

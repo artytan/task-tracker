@@ -37,4 +37,19 @@ export const tasksApi = {
     const { data } = await apiClient.post(`/tasks/${id}/reviews`, input);
     return data;
   },
+
+  async uploadAttachment(id: string, file: File) {
+    const form = new FormData();
+    form.append("file", file);
+    const { data } = await apiClient.post(`/tasks/${id}/attachments`, form, {
+      headers: { "Content-Type": undefined },
+      timeout: 120000,
+    });
+    return data;
+  },
+
+  async deleteAttachment(attachmentId: string) {
+    const { data } = await apiClient.delete(`/attachments/${attachmentId}`);
+    return data;
+  },
 };

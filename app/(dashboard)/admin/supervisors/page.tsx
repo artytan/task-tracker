@@ -81,7 +81,7 @@ export default function AdminSupervisorsPage() {
           <CardContent>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
-              className="grid gap-4 sm:grid-cols-2"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2"
             >
               <div className="space-y-2">
                 <Label htmlFor="fullName">Full name</Label>
@@ -168,7 +168,7 @@ export default function AdminSupervisorsPage() {
             />
           )}
           {data && data.length > 0 && (
-            <Table>
+            <Table stacked>
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
@@ -183,20 +183,20 @@ export default function AdminSupervisorsPage() {
                 {data.map((s) => (
                   <TableRow key={s.id}>
                     <TableCell className="font-medium">{s.fullName}</TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell label="Email" className="text-muted-foreground">
                       {s.email}
                     </TableCell>
-                    <TableCell>
+                    <TableCell label="Department">
                       {s.department ? (
                         <Badge variant="outline">{s.department.code}</Badge>
                       ) : (
                         "—"
                       )}
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell label="Registered" className="text-xs text-muted-foreground">
                       {format(new Date(s.createdAt), "MMM d, yyyy")}
                     </TableCell>
-                    <TableCell>
+                    <TableCell label="Status">
                       <StatusBadge value={s.isActive ? "ACTIVE" : "INACTIVE"} />
                     </TableCell>
                     <TableCell className="text-right">

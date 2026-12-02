@@ -12,5 +12,5 @@ export default async function CoreLayout({ children }: RoleLayoutProps) {
     redirect("/attache");
   }
 
-  return <main className="min-h-screen bg-background">{children}</main>;
+  return <main className="min-h-dvh bg-background">{children}</main>;
 }

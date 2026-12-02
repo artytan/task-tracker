@@ -52,18 +52,19 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title="Profile"
         description="Update your name, email or password."
       />
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Account details</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+          <CardContent className="grid grid-cols-1 gap-4">
             <div className="space-y-2">
               <Label htmlFor="fullName">Full name</Label>
               <Input id="fullName" {...form.register("fullName")} />
@@ -89,7 +90,7 @@ export default function ProfilePage() {
           <CardHeader>
             <CardTitle>Change password</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+          <CardContent className="grid grid-cols-1 gap-4">
             <div className="space-y-2">
               <Label htmlFor="currentPassword">Current password</Label>
               <Input
@@ -121,6 +122,8 @@ export default function ProfilePage() {
             </div>
           </CardContent>
         </Card>
+
+        </div>
 
         <LoaderButton
           type="submit"

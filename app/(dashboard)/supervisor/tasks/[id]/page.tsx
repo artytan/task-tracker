@@ -7,12 +7,12 @@ import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { TaskReviewsCard, TaskUpdatesCard } from "@/components/tasks/task-history";
+import { TaskDetailsCard } from "@/components/tasks/task-details-card";
+import { TaskAttachmentsCard } from "@/components/tasks/task-attachments";
 import { ArrowLeft } from "lucide-react";
-import { format } from "date-fns";
 import { ReviewTaskForm } from "@/components/tasks/review-task-form";
 
 export default function SupervisorTaskDetailPage({
@@ -40,56 +40,40 @@ export default function SupervisorTaskDetailPage({
         description={`Attaché: ${task.attache.fullName}`}
       />
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Priority</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <StatusBadge value={task.priority} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Status</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <StatusBadge value={task.status} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Due Date</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {task.dueDate ? format(new Date(task.dueDate), "PPp") : "—"}
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <div className="min-w-0 space-y-4 xl:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Description</CardTitle>
+            </CardHeader>
+            <CardContent className="whitespace-pre-wrap wrap-break-word text-sm">
+              {task.description}
+            </CardContent>
+          </Card>
+          {task.status === "SUBMITTED" && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Review Submission</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ReviewTaskForm taskId={task.id} />
+              </CardContent>
+            </Card>
+          )}
+
+          <TaskUpdatesCard updates={task.updates} />
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          <TaskDetailsCard task={task} viewer="SUPERVISOR" />
+          <TaskAttachmentsCard
+            task={task}
+            currentUserId={task.supervisor.id}
+            canUpload={task.status !== "COMPLETED"}
+          />
+          <TaskReviewsCard reviews={task.reviews} />
+        </div>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Description</CardTitle>
-        </CardHeader>
-        <CardContent className="whitespace-pre-wrap text-sm">
-          {task.description}
-        </CardContent>
-      </Card>
-
-      <TaskUpdatesCard updates={task.updates} />
-
-      {task.status === "SUBMITTED" && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Review Submission</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ReviewTaskForm taskId={task.id} />
-          </CardContent>
-        </Card>
-      )}
-
-      <TaskReviewsCard reviews={task.reviews} />
     </div>
   );
 }

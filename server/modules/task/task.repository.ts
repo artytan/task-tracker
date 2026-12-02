@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { attachmentSelect } from "@/server/modules/attachment/attachment.repository";
 import type {
   CreateTaskData,
   CreateTaskUpdateData,
@@ -25,6 +26,7 @@ export const taskRepository = {
         attache: { select: { id: true, fullName: true } },
         updates: { orderBy: { createdAt: "desc" } },
         reviews: { orderBy: { createdAt: "desc" } },
+        attachments: { select: attachmentSelect, orderBy: { createdAt: "desc" } },
       },
     });
   },

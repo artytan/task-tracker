@@ -51,7 +51,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full bg-background">
+    <div className="flex min-h-dvh w-full bg-background">
       {/* Branding panel */}
       <div
         className="relative hidden w-[48%] flex-col justify-between overflow-hidden bg-cover bg-center p-12 text-white lg:flex"

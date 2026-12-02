@@ -37,7 +37,7 @@ export default function AdminDepartmentsPage() {
             />
           )}
           {data && data.length > 0 && (
-            <Table>
+            <Table stacked>
               <TableHeader>
                 <TableRow>
                   <TableHead>Code</TableHead>
@@ -52,9 +52,9 @@ export default function AdminDepartmentsPage() {
                     <TableCell>
                       <Badge variant="outline">{dept.code}</Badge>
                     </TableCell>
-                    <TableCell className="font-medium">{dept.name}</TableCell>
-                    <TableCell>{dept.userCount}</TableCell>
-                    <TableCell>{dept.placementCount}</TableCell>
+                    <TableCell label="Department" className="font-medium">{dept.name}</TableCell>
+                    <TableCell label="Users">{dept.userCount}</TableCell>
+                    <TableCell label="Active Placements">{dept.placementCount}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

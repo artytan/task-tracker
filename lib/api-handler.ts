@@ -17,6 +17,8 @@ type Options<S extends z.ZodType | undefined> = {
   /** "public" = no session needed; array = only these roles; omitted = any signed-in user. */
   access?: "public" | AppRole[];
   schema?: S;
+  /** Parse the body as multipart form data instead of JSON. */
+  form?: boolean;
   status?: number;
   /** Per-IP rate limit, keyed by `name`. */
   limit?: { name: string; limit: number; windowMs: number };
@@ -77,9 +79,11 @@ export function route<
       if (options.schema) {
         let raw: unknown;
         try {
-          raw = await req.json();
+          raw = options.form
+            ? Object.fromEntries(await req.formData())
+            : await req.json();
         } catch {
-          throw new AppError(400, "Invalid JSON body");
+          throw new AppError(400, options.form ? "Invalid form data" : "Invalid JSON body");
         }
         const parsed = options.schema.safeParse(raw);
         if (!parsed.success) {
@@ -99,6 +103,7 @@ export function route<
         params,
         body: body as Ctx<S, P>["body"],
       });
+      if (data instanceof Response) return data; // e.g. file downloads
       return createSecureResponse(
         data,
         { status: options.status ?? 200 },

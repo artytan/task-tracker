@@ -113,7 +113,7 @@ export default function AdminAttachesPage() {
           <CardContent>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
-              className="grid gap-4 sm:grid-cols-2"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2"
             >
               <div className="space-y-2">
                 <Label htmlFor="fullName">Full name</Label>
@@ -247,7 +247,7 @@ export default function AdminAttachesPage() {
             />
           )}
           {data && data.length > 0 && (
-            <Table>
+            <Table stacked>
               <TableHeader>
                 <TableRow>
                   <TableHead>Attaché</TableHead>
@@ -272,15 +272,15 @@ export default function AdminAttachesPage() {
                         {p.attache.email}
                       </div>
                     </TableCell>
-                    <TableCell>{p.supervisor.fullName}</TableCell>
-                    <TableCell>
+                    <TableCell label="Supervisor">{p.supervisor.fullName}</TableCell>
+                    <TableCell label="Department">
                       <Badge variant="outline">{p.department.code}</Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell label="Period" className="text-xs text-muted-foreground">
                       {format(new Date(p.startDate), "MMM d, yyyy")} –{" "}
                       {format(new Date(p.endDate), "MMM d, yyyy")}
                     </TableCell>
-                    <TableCell>
+                    <TableCell label="Status">
                       <StatusBadge value={p.status} />
                     </TableCell>
                     <TableCell className="text-right">

@@ -15,9 +15,9 @@ export function TaskUpdatesCard({ updates }: { updates: TaskDetailDTO["updates"]
         )}
         {updates.map((u) => (
           <div key={u.id} className="rounded-xl border bg-muted/30 p-4 text-sm">
-            <p>{u.progressNote}</p>
+            <p className="wrap-break-word">{u.progressNote}</p>
             {u.challengeBlocker && (
-              <p className="mt-1 text-xs text-destructive">
+              <p className="mt-1 wrap-break-word text-xs text-destructive">
                 Blocker: {u.challengeBlocker}
               </p>
             )}
@@ -44,7 +44,7 @@ export function TaskReviewsCard({ reviews }: { reviews: TaskDetailDTO["reviews"]
         {reviews.map((r) => (
           <div key={r.id} className="rounded-xl border bg-muted/30 p-4 text-sm">
             <StatusBadge value={r.decision} />
-            {r.feedback && <p className="mt-2">{r.feedback}</p>}
+            {r.feedback && <p className="mt-2 wrap-break-word">{r.feedback}</p>}
             <p className="mt-2 text-xs text-muted-foreground">
               {format(new Date(r.createdAt), "PPp")}
             </p>

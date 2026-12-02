@@ -6,9 +6,16 @@ export type NavItem = {
   href: string;
   label: string;
   icon: React.ElementType;
+  /** Highlight only on this exact path (for each role's dashboard root). */
+  exact?: boolean;
 };
 
-export type NavMap = Record<AppRole, NavItem[]>;
+export type NavGroup = {
+  label?: string;
+  items: NavItem[];
+};
+
+export type NavMap = Record<AppRole, NavGroup[]>;
 
 export type DashboardUser = {
   name?: string | null;
@@ -49,11 +56,6 @@ export type LoaderButtonProps = React.ComponentProps<
   isLoading?: boolean;
   loadingText?: string;
   loaderSize?: number;
-};
-
-export type NavbarProps = {
-  role: AppRole;
-  user: DashboardUser;
 };
 
 export type RoleLayoutProps = {

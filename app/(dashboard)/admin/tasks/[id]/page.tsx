@@ -8,9 +8,10 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TaskReviewsCard, TaskUpdatesCard } from "@/components/tasks/task-history";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { TaskDetailsCard } from "@/components/tasks/task-details-card";
+import { TaskAttachmentsCard } from "@/components/tasks/task-attachments";
 import { ArrowLeft } from "lucide-react";
 
 export default function AdminTaskDetailPage({
@@ -35,45 +36,26 @@ export default function AdminTaskDetailPage({
 
       <PageHeader title={task.title} description={`Task ID: ${task.id}`} />
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Attaché</CardTitle>
-          </CardHeader>
-          <CardContent className="font-medium">
-            {task.attache.fullName}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Supervisor</CardTitle>
-          </CardHeader>
-          <CardContent className="font-medium">
-            {task.supervisor.fullName}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Status</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <StatusBadge value={task.status} />
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <div className="min-w-0 space-y-4 xl:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Description</CardTitle>
+            </CardHeader>
+            <CardContent className="whitespace-pre-wrap wrap-break-word text-sm">
+              {task.description}
+            </CardContent>
+          </Card>
+
+          <TaskUpdatesCard updates={task.updates} />
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          <TaskDetailsCard task={task} viewer="ADMIN" />
+          <TaskAttachmentsCard task={task} />
+          <TaskReviewsCard reviews={task.reviews} />
+        </div>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Description</CardTitle>
-        </CardHeader>
-        <CardContent className="whitespace-pre-wrap text-sm">
-          {task.description}
-        </CardContent>
-      </Card>
-
-      <TaskUpdatesCard updates={task.updates} />
-
-      <TaskReviewsCard reviews={task.reviews} />
     </div>
   );
 }

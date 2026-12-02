@@ -39,7 +39,7 @@ export default function SupervisorAttachesPage() {
             />
           )}
           {data && data.length > 0 && (
-            <Table>
+            <Table stacked>
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
@@ -55,17 +55,17 @@ export default function SupervisorAttachesPage() {
                     <TableCell className="font-medium">
                       {row.attache.fullName}
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell label="Email" className="text-muted-foreground">
                       {row.attache.email}
                     </TableCell>
-                    <TableCell>
+                    <TableCell label="Department">
                       <Badge variant="outline">{row.department.code}</Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell label="Period" className="text-xs text-muted-foreground">
                       {format(new Date(row.startDate), "MMM d")} –{" "}
                       {format(new Date(row.endDate), "MMM d, yyyy")}
                     </TableCell>
-                    <TableCell>
+                    <TableCell label="Status">
                       <StatusBadge value={row.status} />
                     </TableCell>
                   </TableRow>

@@ -65,11 +65,21 @@ export type TaskReviewDTO = {
   createdAt: string;
 };
 
+export type TaskAttachmentDTO = {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  createdAt: string;
+  uploadedBy: { id: string; fullName: string; role: "ADMIN" | "SUPERVISOR" | "ATTACHE" };
+};
+
 export type TaskDetailDTO = TaskListItemDTO & {
   supervisor: { id: string; fullName: string };
   attache: { id: string; fullName: string };
   updates: TaskUpdateDTO[];
   reviews: TaskReviewDTO[];
+  attachments: TaskAttachmentDTO[];
 };
 
 export type RequestPasswordResetResponse = {
@@ -112,4 +122,94 @@ export type SupervisorListItemDTO = {
   isActive: boolean;
   createdAt: string;
   department: DepartmentDTO | null;
+};
+
+export type AttentionFlag = "NO_WORK" | "QUIET" | "OVERDUE";
+
+export type AttacheWorkloadDTO = {
+  attacheId: string;
+  fullName: string;
+  supervisorId: string;
+  supervisorName: string;
+  flags: AttentionFlag[];
+  openTasks: number;
+  awaitingReview: number;
+  overdueTasks: number;
+  completedTasks: number;
+  totalTasks: number;
+  /** Days without work (NO_WORK) or without activity (QUIET); null otherwise. */
+  idleDays: number | null;
+};
+
+export type ActivityDayDTO = { date: string; count: number };
+
+export type AnalyticsDTO = {
+  summary: { attaches: number; noWork: number; quiet: number; overdue: number };
+  quietDays: number;
+  statusCounts: Record<TaskStatus, number>;
+  weekly: { weekStart: string; assigned: number; completed: number }[];
+  attaches: AttacheWorkloadDTO[];
+  /** Submitted tasks waiting on a supervisor, longest wait first. */
+  reviewBacklog: {
+    taskId: string;
+    title: string;
+    attacheName: string;
+    supervisorName: string;
+    waitingDays: number;
+  }[];
+  /** Open (not completed) tasks by priority. */
+  priorityMix: { LOW: number; MEDIUM: number; HIGH: number };
+  returnRate: { reviews: number; returned: number };
+  /** Active placements ending within 14 days (or already past their end date). */
+  placementsEnding: {
+    attacheName: string;
+    supervisorName: string;
+    endDate: string;
+    daysLeft: number;
+    completed: number;
+    total: number;
+  }[];
+  placementMix: { ACTIVE: number; COMPLETED: number; TERMINATED: number };
+  placementsPerMonth: { month: string; count: number }[];
+  activity: ActivityDayDTO[];
+  /** Admin only (empty for supervisors). */
+  departments: { id: string; name: string; code: string; attaches: number; tasks: number; completed: number }[];
+  supervisors: {
+    id: string;
+    fullName: string;
+    attaches: number;
+    tasks: number;
+    noWork: number;
+    quiet: number;
+    overdue: number;
+    awaitingReview: number;
+    oldestWaitDays: number;
+    reviews: number;
+    returned: number;
+  }[];
+};
+
+export type AttacheAnalyticsDTO = {
+  placement: {
+    startDate: string;
+    endDate: string;
+    totalDays: number;
+    daysElapsed: number;
+    daysLeft: number;
+    supervisorName: string;
+    department: string;
+    status: PlacementStatus;
+  } | null;
+  deadlines: { taskId: string; title: string; status: TaskStatus; dueDate: string; daysUntil: number }[];
+  activity: ActivityDayDTO[];
+  firstTimeApproval: { firstTime: number; completed: number };
+  avgTurnaroundDays: number | null;
+  latestFeedback: {
+    taskId: string;
+    title: string;
+    decision: "APPROVED" | "RETURNED";
+    feedback: string | null;
+    createdAt: string;
+  } | null;
+  weekly: { weekStart: string; updates: number; approved: number }[];
 };

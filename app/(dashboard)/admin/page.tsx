@@ -1,5 +1,6 @@
 "use client";
 
+import { Grid } from "@/components/dashboard/grid";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -8,6 +9,7 @@ import { Users, UserCog, ClipboardList, Briefcase } from "lucide-react";
 import { useAdminStats } from "@/client/queries/admin";
 import { useCurrentUser } from "@/client/queries/users";
 import { useTasks } from "@/client/queries/tasks";
+import { AnalyticsOverview } from "@/components/analytics/analytics-overview";
 
 export default function AdminDashboard() {
   const { user } = useCurrentUser();
@@ -23,7 +25,7 @@ export default function AdminDashboard() {
         description="Ministry of Lands Attachment Programme Overview"
       />
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <Grid cols={4}>
         <StatCard
           title="Supervisors"
           value={stats?.supervisors}
@@ -52,32 +54,38 @@ export default function AdminDashboard() {
           icon={Briefcase}
           hint="Currently running"
         />
-      </div>
+      </Grid>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Tasks</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {recentTasks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No tasks have been created yet.
-            </p>
-          ) : (
-            <ul className="divide-y">
-              {recentTasks.map((t) => (
-                <li
-                  key={t.id}
-                  className="flex items-center justify-between py-3 text-sm"
-                >
-                  <span className="font-medium">{t.title}</span>
-                  <StatusBadge value={t.status} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+      <AnalyticsOverview
+        showSupervisor
+        recentTasks={(
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Tasks</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {recentTasks.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No tasks have been created yet.
+              </p>
+            ) : (
+              <ul className="divide-y">
+                {recentTasks.map((t) => (
+                  <li
+                    key={t.id}
+                    className="flex items-center justify-between py-3 text-sm"
+                  >
+                    <span className="font-medium">{t.title}</span>
+                    <StatusBadge value={t.status} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      )}
+      />
+
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Grid } from "@/components/dashboard/grid";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/shared/stat-card";
@@ -8,6 +9,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { ClipboardList, Clock, CheckCircle2, AlertCircle } from "lucide-react";
 import { useTasks } from "@/client/queries/tasks";
 import { useCurrentUser } from "@/client/queries/users";
+import { AttacheAnalyticsOverview } from "@/components/analytics/attache-analytics-overview";
 
 export default function AttacheDashboard() {
   const { user } = useCurrentUser();
@@ -26,7 +28,7 @@ export default function AttacheDashboard() {
         description="Your attachment tasks overview"
       />
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <Grid cols={4}>
         <StatCard
           title="Assigned"
           value={assigned}
@@ -58,37 +60,40 @@ export default function AttacheDashboard() {
           icon={CheckCircle2}
           hint="Approved by supervisor"
         />
-      </div>
+      </Grid>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Tasks</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {!tasks || tasks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No tasks assigned yet.
-            </p>
-          ) : (
-            <ul className="divide-y">
-              {tasks.slice(0, 5).map((t) => (
-                <li
-                  key={t.id}
-                  className="flex items-center justify-between py-3 text-sm"
-                >
-                  <Link
-                    href={`/attache/tasks/${t.id}`}
-                    className="font-medium hover:text-primary"
+      <AttacheAnalyticsOverview recentTasks={(
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Tasks</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {!tasks || tasks.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No tasks assigned yet.
+              </p>
+            ) : (
+              <ul className="divide-y">
+                {tasks.slice(0, 5).map((t) => (
+                  <li
+                    key={t.id}
+                    className="flex items-center justify-between py-3 text-sm"
                   >
-                    {t.title}
-                  </Link>
-                  <StatusBadge value={t.status} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+                    <Link
+                      href={`/attache/tasks/${t.id}`}
+                      className="font-medium hover:text-primary"
+                    >
+                      {t.title}
+                    </Link>
+                    <StatusBadge value={t.status} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      )} />
+
     </div>
   );
 }
