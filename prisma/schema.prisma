@@ -69,7 +69,6 @@ model User {
 
   department Department? @relation(fields: [departmentId], references: [id])
 
-  // Relationships
   supervisedPlacements Placement[]          @relation("SupervisorPlacements")
   attachePlacements    Placement[]          @relation("AttachePlacements")
   createdTasks         Task[]               @relation("SupervisorTasks")
