@@ -1,0 +1,4 @@
+[build.environment]
+  # SUPABASE_BUCKET is just a bucket name (e.g. "uploads"), not a secret, and it
+  # also appears as a literal fallback in lib/storage.ts, so the scanner flags it.
+  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_BUCKET"
